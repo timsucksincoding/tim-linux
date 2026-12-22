@@ -16,7 +16,7 @@
   --fg: #c6c6c6;
   --dim: #7d7d7d;
   --bar: #b4b4b4;
-  --hi: #e5c454;
+  --hi: #9bd977;
   --ok: #7fbf6a;
   color-scheme: dark;
   box-sizing: border-box;
@@ -135,7 +135,7 @@ form:hover,
 form:hover *,
 #soc div:hover,
 #soc div:hover * {
-  background: #fff !important;
+  background: #ffffff !important;
   color: #000 !important;
 }
 
@@ -161,9 +161,51 @@ header div {
   padding: 0 8px;
   flex-wrap: wrap;
 }
+.welcome-logo,
+.welcome-motto,
+.welcome-name,
+.welcome-progress {
+  display: block;
+}
+.welcome-motto,
+.welcome-name {
+  text-align: center;
+}
+.welcome-motto {
+  margin-top: 0.6em;
+  font-size: 0.8em;
+}
+.welcome-name {
+  font-size: 0.72em;
+}
+.welcome-progress {
+  width: min(32em, 80vw);
+  height: 0.55em;
+  margin: 1.1em auto 0;
+  border: 1px solid var(--dim);
+  overflow: hidden;
+}
+.welcome-progress > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--hi);
+}
+.welcome-progress > span.is-loading {
+  animation: welcome-load 2s linear forwards;
+}
+@keyframes welcome-load {
+  to {
+    width: 100%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #dot {
     animation: none;
+  }
+  .welcome-progress > span.is-loading {
+    animation: none;
+    width: 100%;
   }
 }
 form {
@@ -249,7 +291,6 @@ input {
     padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px 16px;
     overflow: hidden;
     white-space: pre-wrap;
-    cursor: pointer;
   "
 ></pre>
 <div id="win">
@@ -351,8 +392,8 @@ const GITHUB = "https://github.com/timsucksincoding";
 
 // One line per project: ["name", "about", "link"]. Empty link opens GITHUB.
 const PROJECTS = [
-  ["DECKLY", "A custom built macropad i built for a hackclub YSWS called FABRICATE.", "https://github.com/timsucksincoding/Deckly"],
-  ["Personal-Command-Center", "A command center for your laptop with a launcher for your apps and links completed with a timer and a lock to get into the the app.", "https://github.com/timsucksincoding/Personal-Command-Center"],
+  ["DECKLY","A custom built macropad i built for a hackclub ysws called fabricate", "https://github.com/timsucksincoding/Deckly"],
+  ["Personal-Command-Center","A command center for your laptop with a launcher to your apps and links with timer and a lock.", "https://github.com/timsucksincoding/Personal-Command-Center"],
   ["Sprig","A handheld console which is written in another version of JAVASCRIPT ","https://github.com/timsucksincoding/sprig"],
   ["Finance Tracker","A simple finance tracker which record income and expenditures","https://github.com/timsucksincoding/Finance-traker"],
   ["PySolarSim","A space simulator with our solar systme and option to increase gravitational power and add planets",""],
@@ -386,8 +427,7 @@ const PLACES = [
   ["Fujairah, UAE", "UAE", 25.13, 56.33],
 ];
 
-// Text on the welcome screen and the boot screen
-const WELCOME_LINE = "live, laugh, larp";
+// Text on the boot screen
 const BOOT_STEPS = [
   "Booting tim@linux",
   "Initializing firmware interfaces",
@@ -648,10 +688,7 @@ let n = 0,
 const done = () => {
   clearInterval(bt);
   boot.remove();
-  removeEventListener("keydown", done);
 };
-boot.onclick = done;
-addEventListener("keydown", done);
 bt = setInterval(() => {
   if (n == BOOT_STEPS.length) {
     clearInterval(bt);
@@ -665,9 +702,7 @@ bt = setInterval(() => {
 }, 50);
 function welcome() {
   if (!boot.isConnected) return;
-  boot.innerHTML =
-    '<div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ok)"><pre aria-label="Welcome" style="font-size:min(18px,calc((100vw - 40px)/46));line-height:1.15">' +
-    String.raw`
+  const welcomeArt = String.raw`
 '##:::::'##:'########:'##::::::::'######:::'#######::'##::::'##:'########:
  ##:'##: ##: ##.....:: ##:::::::'##... ##:'##.... ##: ###::'###: ##.....::
  ##: ##: ##: ##::::::: ##::::::: ##:::..:: ##:::: ##: ####'####: ##:::::::
@@ -675,10 +710,57 @@ function welcome() {
  ##: ##: ##: ##...:::: ##::::::: ##::::::: ##:::: ##: ##. #: ##: ##...::::
  ##: ##: ##: ##::::::: ##::::::: ##::: ##: ##:::: ##: ##:.:: ##: ##:::::::
 . ###. ###:: ########: ########:. ######::. #######:: ##:::: ##: ########:
-:...::...:::........::........:::......::::.......:::..:::::..::........::` +
-    '</pre><p style="color:var(--hi);font-size:clamp(18px,2.5vw,30px)">' +
-    WELCOME_LINE +
-    "</p></div>";
-  setTimeout(done, 2910);
+:...::...:::........::........:::......::::.......:::..:::::..::........::`;
+  boot.innerHTML =
+    '<div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ok)">' +
+    '<pre class="welcome-art" aria-label="Welcome: Live, laugh, larp. Timothy Bency." style="font-size:min(18px,calc((100vw - 40px)/46));line-height:1.15">' +
+    '<span class="welcome-logo">' +
+    welcomeArt +
+    '</span><span class="welcome-motto">LIVE, LAUGH, LARP</span>' +
+    '<span class="welcome-name">Timothy Bency</span>' +
+    '<span class="welcome-progress" aria-hidden="true"><span></span></span></pre></div>';
+  scrambleReveal(boot.querySelector(".welcome-art"));
+  setTimeout(() => {
+    boot.querySelector(".welcome-progress > span").classList.add("is-loading");
+  }, 2910);
+  setTimeout(done, 5000);
+}
+function scrambleReveal(element) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    textNodes.push({ node, text: node.nodeValue });
+  }
+  const characters = Array.from(textNodes.map(({ text }) => text).join(""));
+  const positions = characters.flatMap((character, index) =>
+    /\S/.test(character) ? [index] : [],
+  );
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-=<>?/\\|";
+  const duration = 2400;
+  const start = performance.now();
+  function render(output) {
+    let offset = 0;
+    for (const { node, text } of textNodes) {
+      node.nodeValue = output.slice(offset, offset + text.length).join("");
+      offset += text.length;
+    }
+  }
+  function frame(now) {
+    const revealed = Math.floor(
+      Math.min((now - start) / duration, 1) * positions.length,
+    );
+    const output = characters.slice();
+    for (let i = revealed; i < positions.length; i++) {
+      output[positions[i]] =
+        alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    render(output);
+    if (revealed < positions.length) requestAnimationFrame(frame);
+    else render(characters);
+  }
+  requestAnimationFrame(frame);
 }
 </script>
