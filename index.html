@@ -167,6 +167,10 @@ header div {
 .welcome-progress {
   display: block;
 }
+.welcome-art {
+  max-width: 100%;
+  overflow: hidden;
+}
 .welcome-motto,
 .welcome-name {
   text-align: center;
@@ -194,6 +198,25 @@ header div {
 .welcome-progress > span.is-loading {
   animation: welcome-load 2s linear forwards;
 }
+.welcome-open {
+  display: block;
+  margin: 1em auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  animation: welcome-prompt 1s steps(2, start) infinite;
+}
+.welcome-open[hidden] {
+  display: none;
+}
+@keyframes welcome-prompt {
+  to {
+    visibility: hidden;
+  }
+}
 @keyframes welcome-load {
   to {
     width: 100%;
@@ -206,6 +229,9 @@ header div {
   .welcome-progress > span.is-loading {
     animation: none;
     width: 100%;
+  }
+  .welcome-open {
+    animation: none;
   }
 }
 form {
@@ -280,6 +306,130 @@ input {
 #tip {
   white-space: pre !important;
 }
+
+/* ---------- Solar system screensaver ---------- */
+#screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px;
+  background: #000;
+  cursor: none;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+#screensaver[hidden] {
+  display: none;
+}
+.solar-system {
+  position: relative;
+  width: min(90vmin, 90vw, calc(100vh - 80px));
+  aspect-ratio: 1;
+}
+.sun {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(18px, 4vmin, 36px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 12px 4px #ff9e3d99, 0 0 36px 12px #ff9e3d44;
+}
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--orbit);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid #454545;
+  border-radius: 50%;
+  animation: solar-orbit var(--period) linear infinite;
+}
+.planet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--planet-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--planet-color);
+  box-shadow: 0 0 5px var(--planet-color);
+}
+.orbit.mercury {
+  --orbit: 12%;
+  --period: 12s;
+  --planet-size: 5px;
+  --planet-color: #aaa;
+}
+.orbit.venus {
+  --orbit: 22%;
+  --period: 18s;
+  --planet-size: 8px;
+  --planet-color: #dfb66b;
+}
+.orbit.earth {
+  --orbit: 34%;
+  --period: 24s;
+  --planet-size: 9px;
+  --planet-color: #4b9cff;
+}
+.orbit.mars {
+  --orbit: 46%;
+  --period: 32s;
+  --planet-size: 7px;
+  --planet-color: #e56b4c;
+}
+.orbit.jupiter {
+  --orbit: 60%;
+  --period: 48s;
+  --planet-size: 19px;
+  --planet-color: #d9a16b;
+}
+.orbit.saturn {
+  --orbit: 72%;
+  --period: 60s;
+  --planet-size: 16px;
+  --planet-color: #e7d69a;
+}
+.orbit.saturn .planet::after {
+  position: absolute;
+  inset: 25% -45%;
+  border: 1px solid #e7d69a;
+  border-radius: 50%;
+  content: "";
+}
+.orbit.uranus {
+  --orbit: 84%;
+  --period: 72s;
+  --planet-size: 12px;
+  --planet-color: #77d9d2;
+}
+.orbit.neptune {
+  --orbit: 94%;
+  --period: 84s;
+  --planet-size: 12px;
+  --planet-color: #4b73db;
+}
+@keyframes solar-orbit {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+.screensaver-hint {
+  margin: 0;
+  color: var(--dim);
+  text-align: center;
+}
+
 </style>
 <pre
   id="boot"
@@ -358,6 +508,27 @@ input {
       placeholder="type help, or use the tabs above"
     />
   </form>
+</div>
+<div
+  id="screensaver"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Solar system screensaver"
+  tabindex="-1"
+  hidden
+>
+  <div class="solar-system" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="orbit mercury"><span class="planet"></span></div>
+    <div class="orbit venus"><span class="planet"></span></div>
+    <div class="orbit earth"><span class="planet"></span></div>
+    <div class="orbit mars"><span class="planet"></span></div>
+    <div class="orbit jupiter"><span class="planet"></span></div>
+    <div class="orbit saturn"><span class="planet"></span></div>
+    <div class="orbit uranus"><span class="planet"></span></div>
+    <div class="orbit neptune"><span class="planet"></span></div>
+  </div>
+  <p class="screensaver-hint">Press Enter to exit</p>
 </div>
 <script>
 // Map drawings, generated from country outlines. No need to edit.
@@ -480,7 +651,14 @@ $("#info").innerHTML =
     "---------",
     ...Object.keys(L).map((k) => "<b>" + L[k] + "</b>: " + val(ME[k])),
   ]
-    .map((x) => '<div class="h">' + x + "</div>")
+    .map(
+      (x, i) =>
+        '<div class="h ' +
+        (i < 2 ? "neo-static" : "neo-value") +
+        '">' +
+        x +
+        "</div>",
+    )
     .join("") +
   "<br>" +
   [
@@ -493,9 +671,96 @@ $("#info").innerHTML =
     "#57b6b2",
     "#ccc",
   ]
-    .map((c) => `<span style="color:${c}">███</span>`)
+    .map((c) => `<span class="neo-color" style="color:${c}">███</span>`)
     .join("");
 $("#intro").innerHTML = INTRO ? esc(INTRO) : "<i>(your intro goes here)</i>";
+
+const scrambleOriginals = new WeakMap();
+function animateAbout(token) {
+  document
+    .querySelectorAll(".neo > pre, #info .neo-value, #info .neo-color")
+    .forEach((element) =>
+      scrambleReveal(element, () => isAboutAnimationCurrent(token)),
+    );
+  typeIntro(token);
+}
+function isAboutAnimationCurrent(token) {
+  return token == aboutAnimationToken && activePage == "home";
+}
+function typeIntro(token) {
+  if (!INTRO) return;
+  const element = $("#intro");
+  const characters = Array.from(INTRO);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    element.textContent = INTRO;
+    return;
+  }
+  element.textContent = "";
+  const duration = Math.min(1400, Math.max(250, characters.length * 3));
+  const start = performance.now();
+  function frame(now) {
+    if (!isAboutAnimationCurrent(token)) return;
+    const typed = Math.floor(
+      Math.min((now - start) / duration, 1) * characters.length,
+    );
+    element.textContent = characters.slice(0, typed).join("");
+    if (typed < characters.length) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function scrambleReveal(element, isCurrent) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const text = scrambleOriginals.get(node) ?? node.nodeValue ?? "";
+    scrambleOriginals.set(node, text);
+    textNodes.push({ node, text, length: Array.from(text).length });
+  }
+  const characters = Array.from(textNodes.map(({ text }) => text).join(""));
+  const positions = characters.flatMap((character, index) =>
+    /\S/.test(character) ? [index] : [],
+  );
+  if (
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    positions.length == 0
+  )
+    return Promise.resolve();
+
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-=<>?/\\|";
+  const duration = 1400;
+  const start = performance.now();
+  function render(output) {
+    let offset = 0;
+    for (const { node, length } of textNodes) {
+      node.nodeValue = output.slice(offset, offset + length).join("");
+      offset += length;
+    }
+  }
+  return new Promise((resolve) => {
+    function frame(now) {
+      if (!isCurrent()) {
+        resolve();
+        return;
+      }
+      const revealed = Math.floor(
+        Math.min((now - start) / duration, 1) * positions.length,
+      );
+      const output = characters.slice();
+      for (let i = revealed; i < positions.length; i++) {
+        output[positions[i]] =
+          alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      render(output);
+      if (revealed < positions.length) requestAnimationFrame(frame);
+      else {
+        render(characters);
+        resolve();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+}
 
 // ---------- Projects page ----------
 $("#plist").innerHTML = PROJECTS.map(
@@ -614,10 +879,18 @@ $("#places").innerHTML =
 
 // ---------- Tabs ----------
 const pages = ["home", "projects", "travel", "links"];
+let activePage = null;
+let aboutAnimationToken = 0;
+let welcomeComplete = false;
 function show() {
   const p = pages.includes(location.hash.slice(1))
     ? location.hash.slice(1)
     : "home";
+  const pageChanged = p != activePage;
+  if (pageChanged) {
+    activePage = p;
+    aboutAnimationToken++;
+  }
   pages.forEach((x) => $("#" + x).classList.toggle("on", x == p));
   document
     .querySelectorAll("nav a")
@@ -627,6 +900,9 @@ function show() {
         : a.removeAttribute("aria-current"),
     );
   $("#out").textContent = "";
+  if (pageChanged && p == "home" && welcomeComplete)
+    animateAbout(aboutAnimationToken);
+  $("#cmd").focus();
 }
 onhashchange = () => {
   off();
@@ -644,11 +920,30 @@ addEventListener("hashchange", setTitle);
 setTitle();
 
 // ---------- Command line ----------
+const screensaver = $("#screensaver");
+let screensaverActive = false;
+document.addEventListener("pointerover", (e) => {
+  if (!screensaverActive && e.pointerType == "mouse") $("#cmd").focus();
+});
+document.addEventListener("keydown", (e) => {
+  if (!screensaverActive) return;
+  e.preventDefault();
+  if (e.key !== "Enter") return;
+  screensaverActive = false;
+  screensaver.hidden = true;
+  $("#cmd").focus();
+});
 $("form").onsubmit = (e) => {
   e.preventDefault();
   let c = $("#cmd").value.trim().toLowerCase();
   $("#cmd").value = "";
   if (!c) return;
+  if (c == "screensaver") {
+    screensaverActive = true;
+    screensaver.hidden = false;
+    screensaver.focus();
+    return;
+  }
   if (c == "neofetch" || c == "about") c = "home";
   if (c == "socials") c = "links";
   if (pages.includes(c)) {
@@ -662,7 +957,7 @@ $("form").onsubmit = (e) => {
   }
   $("#out").textContent =
     c == "help"
-      ? "\ncommands: about, projects, travel, links, clear"
+      ? "\ncommands: about, projects, travel, links, clear, screensaver"
       : "\n" + c + ": command not found (try help)";
   $("#out").scrollIntoView();
 };
@@ -688,6 +983,8 @@ let n = 0,
 const done = () => {
   clearInterval(bt);
   boot.remove();
+  welcomeComplete = true;
+  if (activePage == "home") animateAbout(aboutAnimationToken);
 };
 bt = setInterval(() => {
   if (n == BOOT_STEPS.length) {
@@ -713,54 +1010,43 @@ function welcome() {
 :...::...:::........::........:::......::::.......:::..:::::..::........::`;
   boot.innerHTML =
     '<div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ok)">' +
-    '<pre class="welcome-art" aria-label="Welcome: Live, laugh, larp. Timothy Bency." style="font-size:min(18px,calc((100vw - 40px)/46));line-height:1.15">' +
+    '<pre class="welcome-art" aria-label="Welcome: Live, laugh, larp. Timothy Bency." style="font-size:min(18px,calc((100vw - 40px)/52));line-height:1.15">' +
     '<span class="welcome-logo">' +
     welcomeArt +
     '</span><span class="welcome-motto">LIVE, LAUGH, LARP</span>' +
     '<span class="welcome-name">Timothy Bency</span>' +
-    '<span class="welcome-progress" aria-hidden="true"><span></span></span></pre></div>';
-  scrambleReveal(boot.querySelector(".welcome-art"));
-  setTimeout(() => {
-    boot.querySelector(".welcome-progress > span").classList.add("is-loading");
-  }, 2910);
-  setTimeout(done, 5000);
-}
-function scrambleReveal(element) {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const textNodes = [];
-  while (walker.nextNode()) {
-    const node = walker.currentNode;
-    textNodes.push({ node, text: node.nodeValue });
-  }
-  const characters = Array.from(textNodes.map(({ text }) => text).join(""));
-  const positions = characters.flatMap((character, index) =>
-    /\S/.test(character) ? [index] : [],
+    '<span class="welcome-progress" aria-hidden="true"><span></span></span>' +
+    '<button type="button" class="welcome-open" hidden>Click or press any key to open</button></pre></div>';
+  const welcomeText = boot.querySelectorAll(
+    ".welcome-logo, .welcome-motto, .welcome-name",
   );
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+-=<>?/\\|";
-  const duration = 2400;
-  const start = performance.now();
-  function render(output) {
-    let offset = 0;
-    for (const { node, text } of textNodes) {
-      node.nodeValue = output.slice(offset, offset + text.length).join("");
-      offset += text.length;
-    }
-  }
-  function frame(now) {
-    const revealed = Math.floor(
-      Math.min((now - start) / duration, 1) * positions.length,
+  const scramble = [...welcomeText].map((element) =>
+    scrambleReveal(element, () => boot.isConnected),
+  );
+  Promise.all(scramble).then(() => {
+    if (!boot.isConnected) return;
+    const progress = boot.querySelector(".welcome-progress > span");
+    const openPrompt = boot.querySelector(".welcome-open");
+    const open = () => {
+      document.removeEventListener("keydown", open);
+      boot.removeEventListener("pointerdown", open);
+      done();
+    };
+    progress.addEventListener(
+      "animationend",
+      () => {
+        openPrompt.hidden = false;
+        document.addEventListener("keydown", open);
+        boot.addEventListener("pointerdown", open);
+      },
+      { once: true },
     );
-    const output = characters.slice();
-    for (let i = revealed; i < positions.length; i++) {
-      output[positions[i]] =
-        alphabet[Math.floor(Math.random() * alphabet.length)];
+    progress.classList.add("is-loading");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      openPrompt.hidden = false;
+      document.addEventListener("keydown", open);
+      boot.addEventListener("pointerdown", open);
     }
-    render(output);
-    if (revealed < positions.length) requestAnimationFrame(frame);
-    else render(characters);
-  }
-  requestAnimationFrame(frame);
+  });
 }
 </script>
