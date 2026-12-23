@@ -113,7 +113,8 @@ a {
   font-size: clamp(13px, 1.3vw, 21px);
   line-height: 1.2;
 }
-#rohan-intro {
+#rohan-intro,
+#pratham-intro {
   max-width: 100%;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -397,6 +398,33 @@ input {
       <p class="h"><u>rohan@linux</u>:~$ cat intro.txt</p>
       <pre class="h" id="rohan-intro"></pre>
     </section>
+    <section id="pratham">
+      <p class="h"><u>pratham@linux</u>:~$ neofetch</p>
+      <div class="neo pratham-neo">
+        <!-- ADD PRATHAM'S ASCII ART HERE: replace the placeholder below. -->
+        <pre class="h" id="pratham-art" aria-label="Pratham's ASCII art">        ...........           
+        .................        
+       .... ......... ....       
+       ...................       
+                                 
+ .... ..................... .... 
+ .... ..................... .... 
+ .... ..................... .... 
+ .... ..................... .... 
+ .... ..................... .... 
+ .... ..................... .... 
+  ... ..................... .... 
+      .....................      
+       ...................       
+           ....   .....          
+           ....   .....          
+           ....   .....          
+            .       .            </pre>
+        <div id="pratham-info"></div>
+      </div>
+      <p class="h"><u>pratham@linux</u>:~$ cat comment.txt</p>
+      <pre class="h" id="pratham-intro"></pre>
+    </section>
     <section id="projects">
       <p class="h"><u>tim@linux</u>:~$ ls -l projects/</p>
       <div id="plist"></div>
@@ -470,6 +498,9 @@ He once sacrificed himself by giving me his pencil and used a black colour penci
 He loves maths and codex.He is never more jolliier than seeing his code work faboulousyly,
 cannot even be compared to the joy of when his first child is born. Hes one of the best vibe 
 coder i know, full of ideas and up to date on software and hardware.`;
+
+// Fill in a short comment about Pratham; it will appear beneath his neofetch.
+const PRATHAM_INTRO = `I met Pratham at a Grade 5 summer camp. During a cooking session, he shared his mayo with me. Ever since, he has been my friend. Though he sometimes snitched on me, he was always someone I could trust. He was the OG tech guy in our class; whenever there was a device-related issue, everyone would shout his name.`;
 
 // Your GitHub profile: add your username at the end
 const GITHUB = "https://github.com/timsucksincoding";
@@ -629,6 +660,54 @@ $("#rohan-intro").innerHTML = ROHAN_INTRO
   ? esc(ROHAN_INTRO)
   : "<i>(Add Rohan's introduction in ROHAN_INTRO above)</i>";
 
+const PRATHAM = {
+  name: "Pratham Goyal",
+  os: "Student, Chess Player, Amateur Vibe Coder",
+  host: "Dubai, UAE",
+  kernel: "Python + Vibe Coding",
+  uptime: "15 years and 6 months",
+};
+const PRATHAM_FIELDS = {
+  name: "Name",
+  os: "OS",
+  host: "Host",
+  kernel: "Kernel",
+  uptime: "Uptime",
+};
+$("#pratham-info").innerHTML =
+  [
+    "<u>pratham</u>@<u>linux</u>",
+    "---------",
+    ...Object.keys(PRATHAM_FIELDS).map(
+      (key) => "<b>" + PRATHAM_FIELDS[key] + "</b>: " + val(PRATHAM[key]),
+    ),
+  ]
+    .map(
+      (line, index) =>
+        '<div class="h ' +
+        (index < 2 ? "neo-static" : "neo-value") +
+        '">' +
+        line +
+        "</div>",
+    )
+    .join("") +
+  "<br>" +
+  [
+    "#555",
+    "#c0504d",
+    "#7fbf6a",
+    "#e5c454",
+    "#5b7fc7",
+    "#a56cc1",
+    "#57b6b2",
+    "#ccc",
+  ]
+    .map((color) => `<span class="neo-color" style="color:${color}">███</span>`)
+    .join("");
+$("#pratham-intro").innerHTML = PRATHAM_INTRO
+  ? esc(PRATHAM_INTRO)
+  : "<i>(Add your comment in PRATHAM_INTRO above)</i>";
+
 const scrambleOriginals = new WeakMap();
 function animateAbout(token) {
   document
@@ -688,6 +767,40 @@ function typeRohanIntro(token) {
   const start = performance.now();
   function frame(now) {
     if (!isRohanAnimationCurrent(token)) return;
+    const typed = Math.floor(
+      Math.min((now - start) / duration, 1) * characters.length,
+    );
+    element.textContent = characters.slice(0, typed).join("");
+    if (typed < characters.length) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function animatePratham(token) {
+  document
+    .querySelectorAll(
+      ".pratham-neo > pre, #pratham-info .neo-value, #pratham-info .neo-color",
+    )
+    .forEach((element) =>
+      scrambleReveal(element, () => isPrathamAnimationCurrent(token)),
+    );
+  typePrathamIntro(token);
+}
+function isPrathamAnimationCurrent(token) {
+  return token == aboutAnimationToken && activePage == "pratham";
+}
+function typePrathamIntro(token) {
+  if (!PRATHAM_INTRO) return;
+  const element = $("#pratham-intro");
+  const characters = Array.from(PRATHAM_INTRO);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    element.textContent = PRATHAM_INTRO;
+    return;
+  }
+  element.textContent = "";
+  const duration = Math.min(1400, Math.max(250, characters.length * 3));
+  const start = performance.now();
+  function frame(now) {
+    if (!isPrathamAnimationCurrent(token)) return;
     const typed = Math.floor(
       Math.min((now - start) / duration, 1) * characters.length,
     );
@@ -933,8 +1046,9 @@ $("#places").innerHTML =
   }).join("");
 
 // ---------- Tabs ----------
-const pages = ["home", "projects", "travel", "links", "rohan"];
+const pages = ["home", "projects", "travel", "links", "rohan", "pratham"];
 let rohanUnlocked = false;
+let prathamUnlocked = false;
 let activePage = null;
 let aboutAnimationToken = 0;
 let welcomeComplete = false;
@@ -943,6 +1057,10 @@ function show() {
     ? location.hash.slice(1)
     : "home";
   if (p == "rohan" && !rohanUnlocked) {
+    p = "home";
+    location.hash = "home";
+  }
+  if (p == "pratham" && !prathamUnlocked) {
     p = "home";
     location.hash = "home";
   }
@@ -963,6 +1081,7 @@ function show() {
   if (pageChanged && p == "home" && welcomeComplete)
     animateAbout(aboutAnimationToken);
   if (pageChanged && p == "rohan") animateRohan(aboutAnimationToken);
+  if (pageChanged && p == "pratham") animatePratham(aboutAnimationToken);
   if (pageChanged && ["projects", "travel", "links"].includes(p))
     animateContentPage(p, aboutAnimationToken);
   $("#cmd").focus();
@@ -980,6 +1099,7 @@ const TITLES = {
   travel: "travel",
   links: "links",
   rohan: "rohan",
+  pratham: "pratham",
 };
 function setTitle() {
   const page = location.hash.slice(1);
@@ -1003,6 +1123,12 @@ $("form").onsubmit = (e) => {
     show();
     return;
   }
+  if (c == "pratham") {
+    prathamUnlocked = true;
+    location.hash = "pratham";
+    show();
+    return;
+  }
   if (c == "neofetch" || c == "about") c = "home";
   if (c == "socials") c = "links";
   if (pages.includes(c)) {
@@ -1016,7 +1142,7 @@ $("form").onsubmit = (e) => {
   }
   $("#out").textContent =
     c == "help"
-      ? "\ncommands: about, projects, travel, links, clear"
+      ? "\ncommands: about, projects, travel, links, rohan, pratham, clear"
       : "\n" + c + ": command not found (try help)";
   $("#out").scrollIntoView();
 };
