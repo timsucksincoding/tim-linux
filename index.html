@@ -113,6 +113,11 @@ a {
   font-size: clamp(13px, 1.3vw, 21px);
   line-height: 1.2;
 }
+#rohan-intro {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 #info {
   font-size: clamp(15px, 1.25vw, 20px);
 }
@@ -460,7 +465,12 @@ const ROHAN = {
 };
 
 // Replace this placeholder with a short introduction about Rohan.
-const ROHAN_INTRO = "";
+const ROHAN_INTRO = 
+`Rohan is a funny, weird, unfiltered friend I met in first grade.
+He once sacrificed himself by giving me his pencil and used a black colour pencil.
+He loves maths and codex.He is never more jolliier than seeing his code work faboulousyly,
+cannot even be compared to the joy of when his first child is born. Hes one of the best vibe 
+coder i know, full of ideas and up to date on software and hardware.`;
 
 // Your GitHub profile: add your username at the end
 const GITHUB = "https://github.com/timsucksincoding";
@@ -694,13 +704,65 @@ function animateContentPage(page, token) {
     links: ["#links > p", "#soc"],
   };
   selectors[page].forEach((selector) =>
-    document.querySelectorAll(selector).forEach((element) =>
-      scrambleReveal(element, () => isContentPageAnimationCurrent(page, token)),
-    ),
+    document.querySelectorAll(selector).forEach((element) => {
+      const isCurrent = () => isContentPageAnimationCurrent(page, token);
+      if (page == "travel") typeReveal(element, isCurrent);
+      else scrambleReveal(element, isCurrent);
+    }),
   );
 }
 function isContentPageAnimationCurrent(page, token) {
   return token == aboutAnimationToken && activePage == page;
+}
+function typeReveal(element, isCurrent) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const text = scrambleOriginals.get(node) ?? node.nodeValue ?? "";
+    scrambleOriginals.set(node, text);
+    textNodes.push({ node, text, length: Array.from(text).length });
+  }
+  const characters = Array.from(textNodes.map(({ text }) => text).join(""));
+  const positions = characters.flatMap((character, index) =>
+    /\S/.test(character) ? [index] : [],
+  );
+  if (
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    positions.length == 0
+  )
+    return Promise.resolve();
+
+  const duration = 550;
+  const start = performance.now();
+  function render(output) {
+    let offset = 0;
+    for (const { node, length } of textNodes) {
+      node.nodeValue = output.slice(offset, offset + length).join("");
+      offset += length;
+    }
+  }
+  return new Promise((resolve) => {
+    function frame(now) {
+      if (!isCurrent()) {
+        resolve();
+        return;
+      }
+      const revealed = Math.floor(
+        Math.min((now - start) / duration, 1) * positions.length,
+      );
+      const output = characters.slice();
+      for (let i = revealed; i < positions.length; i++)
+        output[positions[i]] = "\u00a0";
+      render(output);
+      if (revealed < positions.length) requestAnimationFrame(frame);
+      else {
+        render(characters);
+        resolve();
+      }
+    }
+    requestAnimationFrame(frame);
+  });
 }
 function scrambleReveal(element, isCurrent) {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
