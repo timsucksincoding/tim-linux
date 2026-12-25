@@ -1084,7 +1084,6 @@ function show() {
   if (pageChanged && p == "pratham") animatePratham(aboutAnimationToken);
   if (pageChanged && ["projects", "travel", "links"].includes(p))
     animateContentPage(p, aboutAnimationToken);
-  $("#cmd").focus();
 }
 onhashchange = () => {
   off();
@@ -1109,8 +1108,8 @@ addEventListener("hashchange", setTitle);
 setTitle();
 
 // ---------- Command line ----------
-document.addEventListener("pointerover", (e) => {
-  if (e.pointerType == "mouse") $("#cmd").focus();
+document.querySelector("form").addEventListener("pointerdown", () => {
+  $("#cmd").focus();
 });
 $("form").onsubmit = (e) => {
   e.preventDefault();
